@@ -1,0 +1,14 @@
+app : () -> nothing := {
+    i : i64 := 0
+    LIMIT : i64 := 512
+    WHITE : i64 := 16777215
+@loop:
+    if i >= LIMIT then {
+        jumpto loop_end
+    }
+    __putpixel(i, i, WHITE)
+    i = i + 1
+    jumpto loop
+@loop_end:
+    __flush()
+}

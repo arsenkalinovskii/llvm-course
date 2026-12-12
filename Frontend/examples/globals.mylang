@@ -1,0 +1,18 @@
+a : i64 := 0
+
+foo : () -> nothing := {
+    a = a + 1
+}
+
+baz : () -> nothing := {
+    a : i64 := 0
+    a = a + 1
+}
+
+app : () -> nothing := {
+    assert $a == $0
+    foo()
+    assert $a == $1
+    baz()
+    assert $a == $1
+}

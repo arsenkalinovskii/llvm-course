@@ -1,0 +1,8 @@
+foo : () -> i64 := {
+    return 228
+}
+
+app : () -> nothing := {
+    val : i64 := foo()
+    assert $val == $228
+}

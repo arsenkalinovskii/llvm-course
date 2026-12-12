@@ -1,0 +1,22 @@
+app : () -> nothing := {
+    a : i64 := 1
+    {
+        a : i64 := 2
+        assert $a == $2
+    }
+    assert $a == $1
+    {
+        b : i64 := 1
+        assert $b == $1
+        {
+            b = 2
+            c : i64 := 3
+            assert $b == $2
+        }
+        # should fail:
+        # b = c
+        assert $a == $1
+        a = 2
+    }
+    assert $a == $2
+}

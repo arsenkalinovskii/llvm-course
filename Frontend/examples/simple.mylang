@@ -1,0 +1,5 @@
+app : () -> nothing := {
+    # example commentary
+    __putpixel(5, 5, -1)
+    __flush()
+}

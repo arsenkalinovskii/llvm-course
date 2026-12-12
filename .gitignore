@@ -2,10 +2,14 @@ App/app
 appO2
 appOs
 Pass/pass.so
-vscode/
+.vscode/
 debugir/
 IRGen/app_O2.gen
 IRGen/app.gen
 ASM2IR/asm2ir_1
 ASM2IR/asm2ir_2
 ASM2IR/asm2ir_3
+Frontend/myLangLib.a
+Frontend/frontend.out
+Frontend/Visitor/
+Pass/pass.so

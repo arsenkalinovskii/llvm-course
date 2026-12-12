@@ -1,0 +1,8 @@
+table : i64[2][2]
+
+app : () -> nothing := {
+    # example commentary
+    assert $table[0][0] == $0
+    table[0][0] = 5
+    assert $table[0][0] == $5
+}

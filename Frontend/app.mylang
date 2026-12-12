@@ -1,0 +1,183 @@
+COURANT_NUMBER_SQR : f64 := 1e-1
+DELTA_T : f64 := 1.0 / 20.0
+AMPLITUDE : f64 := 3.0
+INIT_REFLECTION_COEFF : f64 := 0.5
+
+SIM_X_SIZE : i64 := 512
+SIM_Y_SIZE : i64 := 512
+
+app : () -> nothing := {
+    grid1 : f64[512][512]
+    grid2 : f64[512][512]
+
+    sourceX : i64 := SIM_X_SIZE / 2
+    sourceY : i64 := SIM_X_SIZE / 2
+
+    t : f64 := 0.0
+    reflectionCoeff : f64 := INIT_REFLECTION_COEFF
+
+@initGrids: {
+        x : i64 := 0
+    @loopX: {
+            if x >= SIM_X_SIZE then {
+                jumpto loopXend
+            }
+            y : i64 := 0
+        @loopY: {
+                if y >= SIM_Y_SIZE then {
+                    jumpto loopYend
+                }
+                grid1[x][y] = 0.0
+                grid2[x][y] = 0.0
+                y = y + 1
+                jumpto loopY
+            }
+        @loopYend:
+            x = x + 1
+            jumpto loopX
+        }
+    @loopXend:
+    }
+
+@mainLoop: {
+        @emulationStep: {
+            x : i64 := 1
+            onePlusR : f64 := 1.0 + reflectionCoeff
+            @loopX: {
+                if x >= SIM_X_SIZE - 1 then {
+                    jumpto loopXend
+                }
+                {
+                    timeTerm : f64 := 2.0 * grid1[x][0] - grid2[x][0]
+                    spaceTerm : f64 := grid1[x + 1][0] + grid1[x - 1][0] + onePlusR * grid1[x][1] - 4.0 * grid1[x][0]
+                    grid2[x][0] = timeTerm + COURANT_NUMBER_SQR * spaceTerm
+                }
+                {
+                    timeTerm : f64 := 2.0 * grid1[x][SIM_Y_SIZE - 1] - grid2[x][SIM_Y_SIZE - 1]
+                    spaceTerm : f64 := grid1[x + 1][SIM_Y_SIZE - 1] + grid1[x - 1][SIM_Y_SIZE - 1] + onePlusR * grid1[x][SIM_Y_SIZE - 2] - 4.0 * grid1[x][SIM_Y_SIZE - 1]
+                    grid2[x][SIM_Y_SIZE - 1] = timeTerm + COURANT_NUMBER_SQR * spaceTerm
+                }
+                y : i64 := 1
+                @loopY: {
+                    if y >= SIM_Y_SIZE - 1 then {
+                        jumpto loopYend
+                    }
+                    {
+                        timeTerm : f64 := 2.0 * grid1[0][y] - grid2[0][y]
+                        spaceTerm : f64 := grid1[0][y + 1] + grid1[0][y - 1] + onePlusR * grid1[1][y] - 4.0 * grid1[0][y]
+                        grid2[0][y] = timeTerm + COURANT_NUMBER_SQR * spaceTerm
+                    }
+                    {
+                        timeTerm : f64 := 2.0 * grid1[SIM_X_SIZE - 1][y] - grid2[SIM_X_SIZE - 1][y]
+                        spaceTerm : f64 := grid1[SIM_X_SIZE - 1][y + 1] + grid1[SIM_X_SIZE - 1][y - 1] + onePlusR * grid1[SIM_X_SIZE - 2][y] - 4.0 * grid1[SIM_X_SIZE - 1][y]
+                        grid2[SIM_X_SIZE - 1][y] = timeTerm + COURANT_NUMBER_SQR * spaceTerm
+                    }
+                    # Inner grid
+                    __innergrid(&grid1, &grid2, x, y)
+                    y = y + 1
+                    jumpto loopY
+                }
+                @loopYend:
+                x = x + 1
+                jumpto loopX
+            }
+            @loopXend:
+            # Top left corner
+            {
+                timeTerm : f64 := 2.0 * grid1[0][0] - grid2[0][0]
+                spaceTerm : f64 := onePlusR * (grid1[0][1] + grid1[1][0]) - 4.0 * grid1[0][0]
+                grid2[0][0] = timeTerm + COURANT_NUMBER_SQR * spaceTerm
+            }
+            # Top left corner
+            {
+                timeTerm : f64 := 2.0 * grid1[SIM_X_SIZE - 1][0] - grid2[SIM_X_SIZE - 1][0]
+                spaceTerm : f64 := onePlusR * (grid1[SIM_X_SIZE - 1][1] + grid1[SIM_X_SIZE - 2][0]) - 4.0 * grid1[SIM_X_SIZE - 1][0]
+                grid2[SIM_X_SIZE - 1][0] = timeTerm + COURANT_NUMBER_SQR * spaceTerm
+            }
+            # Top left corner
+            {
+                timeTerm : f64 := 2.0 * grid1[0][SIM_Y_SIZE - 1] - grid2[0][SIM_Y_SIZE - 1]
+                spaceTerm : f64 := onePlusR * (grid1[0][SIM_Y_SIZE - 2] + grid1[1][SIM_Y_SIZE - 1]) - 4.0 * grid1[0][SIM_Y_SIZE - 1]
+                grid2[0][SIM_Y_SIZE - 1] = timeTerm + COURANT_NUMBER_SQR * spaceTerm
+            }
+            # Top left corner
+            {
+                timeTerm : f64 := 2.0 * grid1[SIM_X_SIZE - 1][SIM_Y_SIZE - 1] - grid2[SIM_X_SIZE - 1][SIM_Y_SIZE - 1]
+                spaceTerm : f64 := onePlusR * (grid1[SIM_X_SIZE - 1][SIM_Y_SIZE - 2] + grid1[SIM_X_SIZE - 2][SIM_Y_SIZE - 1]) - 4.0 * grid1[SIM_X_SIZE - 1][SIM_Y_SIZE - 1]
+                grid2[SIM_X_SIZE - 1][SIM_Y_SIZE - 1] = timeTerm + COURANT_NUMBER_SQR * spaceTerm
+            }    
+
+            # Change source cell
+            sin_t : f64 := 0.0
+            __fsin(&sin_t, t)
+            f : f64 := sin_t * AMPLITUDE
+            grid2[sourceX][sourceY] = grid2[sourceX][sourceY] + f
+        }
+        @drawImage: {
+            x : i64 := 0
+            @loopX: {
+                if x >= SIM_X_SIZE then { 
+                    jumpto loopX_end 
+                }
+                y : i64 := 0 
+                @loopY: {
+                    if y >= SIM_Y_SIZE then { 
+                        jumpto loopY_end 
+                    }
+                    u : f64 := grid1[x][y]
+                    __fsat(&u)
+                    argb : i64 := 0
+                    __ftone(&argb, u) 
+                    __putpixel(x, y, argb)
+                    y = y + 1
+                    jumpto loopY
+                }
+                @loopY_end:
+                x = x + 1
+                jumpto loopX
+            }
+            @loopX_end:
+            __flush()
+        }
+        @setSource: {
+            hasclk : i64 := 0
+            __hasclick(&hasclk)
+            if hasclk then {
+                x : i64 := 0
+                y : i64 := 0
+                __getclick(&x, &y)
+                if x >= 0 && x < SIM_X_SIZE && y >= 0 && y < SIM_Y_SIZE then {
+                    sourceX = x
+                    sourceY = y
+                }
+            }
+        }
+        @setReflCoeff: {
+            hasscroll : i64 := 0
+            __hasscroll(&hasscroll)
+            if hasscroll then {
+                scroll : i64 := 0
+                __getscroll(&scroll)
+                y_flt : f64 := 0.0
+                __int2float(&y_flt, scroll)
+                deltaCoeff : f64 := y_flt / 100.0
+                reflectionCoeff = reflectionCoeff + deltaCoeff
+                if reflectionCoeff >= 1.0 then {
+                    reflectionCoeff = 1.0
+                }
+                if reflectionCoeff < 0.0 then {
+                    reflectionCoeff = 0.0
+                }
+            }
+        }
+
+        @swapGrids: {
+            __exchg(&grid1, &grid2)
+        }
+        @updateT: {
+            t = t + DELTA_T
+        }
+        jumpto mainLoop
+    }
+
+}

@@ -1,0 +1,12 @@
+fibonacci : (n : i64) -> i64 := {
+    assert $n >= 0 == $1
+    if n < 1 then {
+        return 1
+    }
+    return n * fibonacci(n - 1)
+}
+
+app : () -> nothing := {
+    fib5 : i64 := fibonacci(5)
+    assert $fib5 == $120 
+}

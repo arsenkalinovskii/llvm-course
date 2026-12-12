@@ -1,0 +1,29 @@
+app : () -> nothing := {
+    t : f64 := 0.0
+    LIMIT : i64 := 100
+@loop: {
+        sin : f64 := 0.0
+        __fsin(&sin, t)
+        sin = sin * 10.0
+        tone : i64 := 0
+        __ftone(&tone, sin)
+        x : i64 := 0
+        @loopx: {
+            if x >= LIMIT then { jumpto loopx_end }
+            y : i64 := 0 
+            @loopy: {
+                if y >= LIMIT then { jumpto loopy_end }
+                __putpixel(x, y, tone)
+                y = y + 1
+                jumpto loopy
+            }
+            @loopy_end:
+            x = x + 1
+            jumpto loopx
+        }
+        @loopx_end:
+        __flush()
+        t = t + 0.01
+        jumpto loop
+    }
+}

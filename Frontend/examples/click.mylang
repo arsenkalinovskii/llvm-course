@@ -1,0 +1,28 @@
+app : () -> nothing := {
+    coordX : i64 := 0
+    coordY : i64 := 0
+    @loop: {
+        hasclick : i64 := 0
+        __hasclick(&hasclick)
+        if hasclick then {
+            __getclick(&coordX, &coordY)
+        }
+        x : i64 := -5
+        @loopX: {
+            if x >= 5 then { jumpto loopXend } 
+            y : i64 := -5
+            @loopY: {
+                if y >= 5 then { jumpto loopYend } 
+                __putpixel(coordX + x, coordY + y, 16777215)
+                y = y + 1
+                jumpto loopY
+            }
+            @loopYend:
+            x = x + 1
+            jumpto loopX
+        }
+        @loopXend:
+        __flush()
+        jumpto loop
+    }
+}

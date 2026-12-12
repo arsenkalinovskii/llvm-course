@@ -1,0 +1,4 @@
+app : () -> nothing := {
+    # example commentary
+    assert $0 == $1 # should fail
+}
